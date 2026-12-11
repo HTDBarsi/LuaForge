@@ -18,8 +18,8 @@ luacraft.commands.register("hello", { run = function(ctx) ctx.reply("Hello from 
 luacraft.events.on("player_join", function(e) e.player:send_message("Welcome!") end)
 ```
 
-Status: **phase 1** (the loader, runtime and CLI). A web mod creator is a later phase; the mod format
-(`mod.json` + Lua) and `luacraft ... --json` are designed for it. See [docs/testing.md](docs/testing.md) for exactly
+Status: **phase 1** (the loader, runtime and CLI) plus a local **web editor** (see [Web editor](#web-editor)). The mod
+format (`mod.json` + Lua) and `luacraft ... --json` are what the editor is built on. See [docs/testing.md](docs/testing.md) for exactly
 what has and has not been verified, and [docs/windows.md](docs/windows.md) for Windows specifics.
 
 ## Quick start (Windows 10/11, PowerShell)
@@ -97,6 +97,23 @@ Minecraft is a trademark of Mojang/Microsoft. LuaCraft never ships Minecraft cod
 them from Mojang's servers on your machine. By running a dedicated server you accept the
 [Minecraft EULA](https://aka.ms/MinecraftEULA) (`--eula`).
 
-## Mod creator
+## Web editor
 
-`luacraft editor` starts a local web editor with forms, live Lua, validation and a Launch button. See [docs/editor.md](docs/editor.md).
+A local web mod creator: forms for items, blocks, mobs and recipes, live Lua, a pixel editor, validation and a Launch button.
+
+Windows (PowerShell):
+
+```powershell
+.\gradlew.bat dist
+cd build\dist\luacraft
+.\luacraft.cmd editor
+```
+
+Then open <http://127.0.0.1:4317/> (it also opens automatically) and click **Launch mod**. Linux/macOS: `./gradlew dist`, then
+`build/dist/luacraft/luacraft editor`. Details in [docs/editor.md](docs/editor.md).
+
+![Item form in the web editor](docs/media/luacraft-editor-item-form.png)
+
+![A mod launched from the editor, running in Minecraft with a custom ruby item](docs/media/luacraft-editor-launched-client-with-ruby-item.png)
+
+![Lua mods running in the Minecraft client](docs/media/luacraft-client-in-world.png)
