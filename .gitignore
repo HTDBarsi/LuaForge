@@ -2,8 +2,8 @@
 build/
 .idea/
 *.iml
-out/
-run/
+/out/
+/run/
 .luacraft-dev/
 *.class
 node_modules/

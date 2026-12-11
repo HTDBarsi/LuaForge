@@ -77,4 +77,30 @@ class CliTest {
 		assertEquals(0, cli("pack", "../examples/ruby_mod", "-o", out.toString()).code());
 		assertTrue(Files.size(out) > 1000);
 	}
+
+	@Test
+	void validateAndPackReleaseZipHandles(@TempDir Path dir) throws Exception {
+		Path zip = dir.resolve("zipmod.zip");
+		try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(zip))) {
+			z.putNextEntry(new java.util.zip.ZipEntry("mod.json"));
+			z.write("{\"schema\":1,\"id\":\"zipmod\",\"version\":\"1.0.0\",\"entrypoints\":{\"main\":[\"main.lua\"]}}".getBytes(StandardCharsets.UTF_8));
+			z.putNextEntry(new java.util.zip.ZipEntry("main.lua"));
+			z.write("-- nothing".getBytes(StandardCharsets.UTF_8));
+		}
+		assertEquals(0, cli("--json", "validate", zip.toString()).code());
+		assertEquals(0, cli("--json", "pack", zip.toString(), "-o", dir.resolve("pack.zip").toString()).code());
+		// Windows refuses to delete a file that is still open; this is the same check, valid on every OS
+		Files.delete(zip);
+		org.junit.jupiter.api.Assumptions.assumeTrue(Files.isDirectory(Path.of("/proc/self/fd")));
+		try (var fds = Files.list(Path.of("/proc/self/fd"))) {
+			for (Path fd : (Iterable<Path>) fds::iterator) {
+				try {
+					String target = Files.readSymbolicLink(fd).toString();
+					assertTrue(!target.contains("zipmod.zip"), "zip handle still open: " + target);
+				} catch (java.io.IOException ignored) {
+					// fd closed while listing
+				}
+			}
+		}
+	}
 }

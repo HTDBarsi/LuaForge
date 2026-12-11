@@ -24,7 +24,14 @@ public final class ZipModSource implements ModSource {
 	public ZipModSource(Path file) throws IOException {
 		this.file = file;
 		this.zip = new ZipFile(file.toFile());
-		this.base = detectBase();
+		String detected;
+		try {
+			detected = detectBase();
+		} catch (RuntimeException e) {
+			zip.close();
+			throw e;
+		}
+		this.base = detected;
 	}
 
 	private String detectBase() {
