@@ -237,24 +237,64 @@ public final class PackGenerator {
 			put("data/" + e.modId + "/loot_table/entities/" + e.id + ".json", lootTable("minecraft:entity", null, e.drops, false));
 		}
 		if (e.eggPrimary != null) {
+			String egg = e.id + "_spawn_egg";
 			JsonObject itemDef = new JsonObject();
 			JsonObject model = new JsonObject();
 			model.addProperty("type", "minecraft:model");
-			model.addProperty("model", "minecraft:item/template_spawn_egg");
-			JsonArray tints = new JsonArray();
-			tints.add(constantTint(e.eggPrimary));
-			tints.add(constantTint(e.eggSecondary));
-			model.add("tints", tints);
+			model.addProperty("model", e.modId + ":item/" + egg);
 			itemDef.add("model", model);
-			put("assets/" + e.modId + "/items/" + e.id + "_spawn_egg.json", itemDef);
+			put("assets/" + e.modId + "/items/" + egg + ".json", itemDef);
+			JsonObject m = new JsonObject();
+			m.addProperty("parent", "minecraft:item/generated");
+			JsonObject textures = new JsonObject();
+			textures.addProperty("layer0", e.modId + ":item/" + egg);
+			m.add("textures", textures);
+			put("assets/" + e.modId + "/models/item/" + egg + ".json", m);
+			String texturePath = "assets/" + e.modId + "/textures/item/" + egg + ".png";
+			try {
+				pack.files.put(texturePath, spawnEggTexture(e.eggPrimary, e.eggSecondary));
+			} catch (IOException ex) {
+				pack.warnings.add("could not create spawn egg texture for " + e.fullId() + ": " + ex.getMessage());
+			}
 		}
 	}
 
-	private static JsonObject constantTint(int rgb) {
-		JsonObject t = new JsonObject();
-		t.addProperty("type", "minecraft:constant");
-		t.addProperty("value", rgb);
-		return t;
+	/** A 16x16 egg in the primary colour with spots in the secondary colour (vanilla bakes the colours into the texture). */
+	static byte[] spawnEggTexture(int primary, int secondary) throws IOException {
+		String[] shape = {
+				"......XXXX......",
+				".....XXXXXX.....",
+				"....XXXXXXXX....",
+				"...XXXXXXXXXX...",
+				"...XXXXXXXXXX...",
+				"..XXXXXXXXXXXX..",
+				"..XXXXXXXXXXXX..",
+				"..XXXXXXXXXXXX..",
+				"..XXXXXXXXXXXX..",
+				"..XXXXXXXXXXXX..",
+				"..XXXXXXXXXXXX..",
+				"...XXXXXXXXXX...",
+				"...XXXXXXXXXX...",
+				"....XXXXXXXX....",
+				".....XXXXXX.....",
+				"......XXXX......"};
+		boolean[][] spot = new boolean[16][16];
+		int[][] spots = {{5, 4}, {6, 4}, {9, 3}, {10, 3}, {10, 4}, {4, 7}, {5, 7}, {8, 7}, {9, 7}, {9, 8}, {6, 10}, {7, 10}, {7, 11}, {11, 10}, {11, 11}};
+		for (int[] p : spots) {
+			spot[p[1]][p[0]] = true;
+		}
+		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+		for (int y = 0; y < 16; y++) {
+			for (int x = 0; x < 16; x++) {
+				if (shape[y].charAt(x) == 'X') {
+					int rgb = spot[y][x] ? secondary : primary;
+					img.setRGB(x, y, 0xFF000000 | (rgb & 0xFFFFFF));
+				}
+			}
+		}
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		ImageIO.write(img, "png", out);
+		return out.toByteArray();
 	}
 
 	private static JsonObject lootTable(String type, String randomSequence, List<Drop> drops, boolean survivesExplosion) {

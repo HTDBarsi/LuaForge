@@ -76,6 +76,13 @@ class ExamplesTest {
 		}
 		for (var entity : rt.content.entities.values()) {
 			assertTrue(pack.has("assets/" + entity.modId + "/textures/entity/" + entity.id + ".png"), "texture (placeholder) for " + entity.fullId());
+			if (entity.eggPrimary != null) {
+				String egg = entity.id + "_spawn_egg";
+				assertTrue(pack.has("assets/" + entity.modId + "/items/" + egg + ".json"), "item definition of " + egg);
+				assertTrue(pack.has("assets/" + entity.modId + "/models/item/" + egg + ".json"), "item model of " + egg);
+				assertTrue(pack.has("assets/" + entity.modId + "/textures/item/" + egg + ".png"), "generated texture of " + egg);
+				assertFalse(pack.text("assets/" + entity.modId + "/items/" + egg + ".json").contains("template_spawn_egg"), "1.21.11 has no template_spawn_egg model");
+			}
 		}
 	}
 }
