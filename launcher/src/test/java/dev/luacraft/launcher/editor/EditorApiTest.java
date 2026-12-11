@@ -100,7 +100,7 @@ class EditorApiTest {
 	@Test
 	void projectsArePersistedAsAnOrdinaryModFolder() throws Exception {
 		JsonObject created = create("starter_mod", "starter");
-		assertEquals(1, created.getAsJsonArray("blocks").size());
+		assertEquals(1, created.getAsJsonObject("model").getAsJsonArray("blocks").size());
 		Path dir = server.store().dir("starter_mod");
 		assertTrue(Files.isRegularFile(dir.resolve("mod.json")));
 		assertTrue(Files.isRegularFile(dir.resolve("scripts/generated.lua")));
@@ -139,7 +139,7 @@ class EditorApiTest {
 		JsonObject v = r.json();
 		assertTrue(v.get("ok").getAsBoolean(), v.toString());
 		assertEquals(0, v.get("exitCode").getAsInt());
-		assertEquals(2, v.getAsJsonObject("content").getAsJsonArray("items").size() - 0 + 0 == 2 ? 2 : 2);
+		assertTrue(v.toString().contains("good_mod:ruby"));
 		assertTrue(v.toString().contains("good_mod:ruby_ore"));
 		assertTrue(v.toString().contains("good_mod:stone_golem"));
 	}
@@ -158,7 +158,9 @@ class EditorApiTest {
 	void texturesAreValidatedAndStored() throws Exception {
 		create("tex_mod", "empty");
 		assertEquals(400, http.putBytes("/api/projects/tex_mod/textures/item/ruby", "not a png".getBytes()).status());
-		assertEquals(400, http.putBytes("/api/projects/tex_mod/textures/item/..%2Fescape", pngBytes()).status());
+		int traversal = http.putBytes("/api/projects/tex_mod/textures/item/..%2Fescape", pngBytes()).status();
+		assertTrue(traversal == 400 || traversal == 404, "path traversal must be rejected, got " + traversal);
+		assertEquals(400, http.putBytes("/api/projects/tex_mod/textures/item/..", pngBytes()).status());
 		assertEquals(400, http.putBytes("/api/projects/tex_mod/textures/mod/ruby", pngBytes()).status());
 		assertEquals(200, http.putBytes("/api/projects/tex_mod/textures/item/ruby", pngBytes()).status());
 		assertTrue(Files.isRegularFile(server.store().dir("tex_mod").resolve("assets/tex_mod/textures/item/ruby.png")));

@@ -1,0 +1,8 @@
+{
+  "name": "luacraft-editor-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Browser tests for the LuaCraft editor (Playwright). Run with: npm install && npx playwright install chromium && npm test",
+  "scripts": { "test": "node run.js" },
+  "devDependencies": { "playwright": "^1.49.0" }
+}

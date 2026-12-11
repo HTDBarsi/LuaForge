@@ -181,7 +181,7 @@ public final class LuaGenerator {
 				case "code": {
 					String body = v != null && v.isJsonPrimitive() ? v.getAsString() : "";
 					if (!body.trim().isEmpty()) {
-						lines.add(pad + key + " = function(ctx)\n" + indentBody(body, depth + 2) + "\n" + pad + "end,");
+						lines.add(pad + ident(key) + " = function(ctx)\n" + indentBody(body, depth + 2) + "\n" + pad + "end,");
 					}
 					break;
 				}
@@ -193,7 +193,7 @@ public final class LuaGenerator {
 					// face textures and explicit non-default names are emitted; the default (the id) is implied
 					boolean face = depth > 0;
 					if (face || !name.equals(str(root, "id"))) {
-						lines.add(pad + key + " = " + quote(textureRef(f, name)) + ",");
+						lines.add(pad + ident(key) + " = " + quote(textureRef(f, name)) + ",");
 					}
 					break;
 				}
@@ -210,7 +210,7 @@ public final class LuaGenerator {
 					if (inner.isEmpty() && (!optional || key.equals("textures"))) {
 						break;
 					}
-					lines.add(pad + key + " = " + inline(inner, depth + 1) + ",");
+					lines.add(pad + ident(key) + " = " + inline(inner, depth + 1) + ",");
 					break;
 				}
 				case "strings": {
@@ -220,7 +220,7 @@ public final class LuaGenerator {
 						for (int i = 0; i < items.size(); i++) {
 							sb.append(i > 0 ? ", " : "").append(quote(items.get(i)));
 						}
-						lines.add(pad + key + " = " + sb.append(" },"));
+						lines.add(pad + ident(key) + " = " + sb.append(" },"));
 					}
 					break;
 				}
@@ -237,7 +237,7 @@ public final class LuaGenerator {
 							first = false;
 						}
 						if (!first) {
-							lines.add(pad + key + " = " + sb.append(" },"));
+							lines.add(pad + ident(key) + " = " + sb.append(" },"));
 						}
 					}
 					break;
@@ -246,7 +246,7 @@ public final class LuaGenerator {
 				case "targets": {
 					List<String> entries = goalEntries(v, type);
 					if (!entries.isEmpty()) {
-						lines.add(pad + key + " = {");
+						lines.add(pad + ident(key) + " = {");
 						for (String e : entries) {
 							lines.add(indent(depth + 2) + e + ",");
 						}
@@ -271,7 +271,7 @@ public final class LuaGenerator {
 						break;
 					}
 					if (!entries.isEmpty()) {
-						lines.add(pad + key + " = {");
+						lines.add(pad + ident(key) + " = {");
 						for (String e : entries) {
 							lines.add(indent(depth + 2) + e + ",");
 						}
@@ -330,14 +330,14 @@ public final class LuaGenerator {
 							}
 							sb.append(i > 0 ? ", " : "").append(quote(r));
 						}
-						lines.add(pad + key + " = " + sb.append(" },"));
+						lines.add(pad + ident(key) + " = " + sb.append(" },"));
 					}
 					break;
 				}
 				default: {
 					String lit = scalar(f, v);
 					if (lit != null) {
-						lines.add(pad + key + " = " + lit + ",");
+						lines.add(pad + ident(key) + " = " + lit + ",");
 					}
 				}
 			}
@@ -406,7 +406,7 @@ public final class LuaGenerator {
 			String k = f.get("key").getAsString();
 			String lit = scalar(f, e.get(k));
 			if (lit != null) {
-				parts.add(k + " = " + lit);
+				parts.add(ident(k) + " = " + lit);
 			} else if (f.has("required") && f.get("required").getAsBoolean()) {
 				return null;
 			}
@@ -613,8 +613,12 @@ public final class LuaGenerator {
 		return sb.append('"').toString();
 	}
 
+	private static final java.util.Set<String> LUA_KEYWORDS = java.util.Set.of("and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto",
+			"if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while");
+
+	/** A table key as Lua source: a bare name when that is valid, {@code ["end"]} for keywords and odd names. */
 	private static String ident(String key) {
-		return key.matches("[A-Za-z_][A-Za-z0-9_]*") ? key : "[" + quote(key) + "]";
+		return key.matches("[A-Za-z_][A-Za-z0-9_]*") && !LUA_KEYWORDS.contains(key) ? key : "[" + quote(key) + "]";
 	}
 
 	private static String indent(int depth) {
