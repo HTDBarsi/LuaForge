@@ -22,6 +22,7 @@ public final class Main {
 			"  validate <mod>...   Load mods without the game and print what they declare (use --json)",
 			"  pack <mod> -o <zip> Export the generated resource/data pack of a mod",
 			"  new <dir>           Create a starter mod",
+			"  editor              Start the local web mod editor (--port, --projects <dir>, --no-open)",
 			"  setup               Download and prepare Minecraft (--server for the server side)",
 			"  java                Show the Java runtimes LuaCraft can find (add --install to download Java 21)",
 			"  paths               Show the directories LuaCraft uses",
@@ -80,6 +81,7 @@ public final class Main {
 				case "pack": return c.pack(args);
 				case "new": return c.scaffold(args);
 				case "setup": return c.setup(args);
+				case "editor": return c.editor(args);
 				case "java": return c.java(args);
 				case "paths": return c.paths(args);
 				default:
