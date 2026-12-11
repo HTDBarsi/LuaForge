@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "mob_demo",
+  "version": "1.0.0",
+  "name": "Mob Demo",
+  "description": "Two custom mobs with AI goals, drops, spawn eggs and Lua callbacks.",
+  "authors": ["LuaCraft"],
+  "license": "MIT",
+  "luacraft": ">=0.1",
+  "minecraft": "1.21.11",
+  "entrypoints": { "main": "scripts/main.lua" }
+}

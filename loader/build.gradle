@@ -1,0 +1,26 @@
+// The part of LuaCraft that runs inside the game. It is compiled against the Minecraft jar remapped to Mojang's
+// readable names by our own launcher (see :launcher DevSetup), not against any mod loader.
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+}
+
+def devCache = rootProject.layout.projectDirectory.dir('.luacraft-dev/cache').asFile
+
+def prepareMinecraft = project(':launcher').tasks.named('prepareMinecraft')
+
+dependencies {
+	api project(':core')
+	compileOnly files(new File(devCache, "mapped/${minecraft_version}/client-mojmap.jar")) {
+		builtBy prepareMinecraft
+	}
+	compileOnly fileTree(dir: new File(devCache, 'libraries'), include: '**/*.jar', exclude: '**/*natives*')
+	compileOnly 'org.jetbrains:annotations:26.0.2'
+}
+
+tasks.named('compileJava') {
+	dependsOn prepareMinecraft
+}
+
+tasks.named('jar') {
+	archiveBaseName = 'luacraft-loader'
+}

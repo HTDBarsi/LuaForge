@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+# LuaCraft command line (Linux/macOS). Windows users: use luacraft.cmd.
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+if [ -n "$LUACRAFT_JAVA" ] && [ -x "$LUACRAFT_JAVA" ]; then JAVA="$LUACRAFT_JAVA"
+elif [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then JAVA="$JAVA_HOME/bin/java"
+else JAVA="$(command -v java)"; fi
+if [ -z "$JAVA" ]; then echo "error: no Java found; install Java 21 (https://adoptium.net/)" >&2; exit 1; fi
+exec "$JAVA" -Dfile.encoding=UTF-8 -cp "$ROOT/lib/*" dev.luacraft.launcher.cli.Main "$@"
