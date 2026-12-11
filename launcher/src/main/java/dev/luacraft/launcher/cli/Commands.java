@@ -61,8 +61,8 @@ final class Commands {
 		}
 	}
 
-	private static final java.util.Set<String> FLAGS = Main.set("strict-hooks", "dry-run", "eula", "smoke", "no-java-download", "install", "server", "client", "no-assets");
-	private static final java.util.Set<String> VALUED = Main.set("java", "version", "game-dir", "username", "memory", "jvm-arg", "arg", "command", "expect", "smoke-timeout", "home", "out", "name");
+	private static final java.util.Set<String> FLAGS = Main.set("strict-hooks", "dry-run", "eula", "smoke", "no-java-download", "install", "server", "client", "no-assets", "no-open");
+	private static final java.util.Set<String> VALUED = Main.set("java", "version", "game-dir", "username", "memory", "jvm-arg", "arg", "command", "expect", "smoke-timeout", "home", "out", "name", "port", "projects");
 
 	private void print(JsonObject o) {
 		out.println(Json.COMPACT.toJson(o));
@@ -215,6 +215,46 @@ final class Commands {
 			alt.add(official);
 		}
 		return new GameInstaller(dirs.luacraftHome().resolve("cache"), os, new Downloader(), reporter, alt);
+	}
+
+	int editor(List<String> argv) throws Exception {
+		Args a = Args.parse(argv, FLAGS, VALUED);
+		applyHome(a);
+		dev.luacraft.launcher.editor.EditorConfig cfg = new dev.luacraft.launcher.editor.EditorConfig();
+		cfg.projects = a.value("projects") != null ? Path.of(a.value("projects")).toAbsolutePath() : dirs.luacraftHome().resolve("projects");
+		if (a.value("home") != null) {
+			cfg.home = Path.of(a.value("home")).toAbsolutePath();
+		}
+		boolean explicitPort = a.value("port") != null;
+		cfg.port = explicitPort ? Integer.parseInt(a.value("port")) : 4317;
+		dev.luacraft.launcher.editor.EditorServer server = new dev.luacraft.launcher.editor.EditorServer(cfg);
+		try {
+			server.start();
+		} catch (java.net.BindException busy) {
+			if (explicitPort) {
+				throw new Main.CommandFailure("editor", "port " + cfg.port + " is already in use");
+			}
+			cfg.port = 0;
+			server = new dev.luacraft.launcher.editor.EditorServer(cfg);
+			server.start();
+		}
+		JsonObject o = new JsonObject();
+		o.addProperty("url", server.url());
+		o.addProperty("projects", cfg.projects.toString());
+		result("editor", o, "LuaCraft editor is running at " + server.url() + "\nProjects are stored in " + cfg.projects + "\nPress Ctrl+C to stop.");
+		out.flush();
+		if (!a.flag("no-open") && !java.awt.GraphicsEnvironment.isHeadless() && java.awt.Desktop.isDesktopSupported()
+				&& java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+			try {
+				java.awt.Desktop.getDesktop().browse(java.net.URI.create(server.url()));
+			} catch (IOException | RuntimeException e) {
+				reporter.warn("Could not open a browser; open " + server.url() + " yourself.");
+			}
+		}
+		dev.luacraft.launcher.editor.EditorServer running = server;
+		Runtime.getRuntime().addShutdownHook(new Thread(running::stop));
+		new java.util.concurrent.CountDownLatch(1).await();
+		return 0;
 	}
 
 	int setup(List<String> argv) throws Exception {

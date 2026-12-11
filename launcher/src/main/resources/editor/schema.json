@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "enums": {
+    "rarity": ["common", "uncommon", "rare", "epic"],
+    "creative_tab": ["auto", "none", "building_blocks", "colored_blocks", "natural_blocks", "functional_blocks", "redstone_blocks", "tools_and_utilities", "combat", "food_and_drinks", "ingredients", "spawn_eggs"],
+    "tool_kind": ["sword", "pickaxe", "axe", "shovel", "hoe"],
+    "tool_tier": ["wood", "stone", "iron", "gold", "diamond", "netherite"],
+    "sounds": ["stone", "wood", "grass", "gravel", "sand", "glass", "metal", "wool", "snow", "bone", "amethyst", "slime", "honey"],
+    "block_tool": ["", "pickaxe", "axe", "shovel", "hoe"],
+    "block_tier": ["", "stone", "iron", "diamond"],
+    "render": ["", "solid", "cutout", "translucent"],
+    "block_model": ["cube", "cross"],
+    "item_model": ["generated", "handheld"],
+    "base": ["humanoid", "pig", "spider"],
+    "category": ["monster", "creature", "ambient"],
+    "goal": ["float", "melee_attack", "wander", "look_at_player", "random_look", "panic", "avoid", "leap_at_target", "flee_sun"],
+    "target": ["hurt_by", "nearest"],
+    "drop_mode": ["self", "none", "custom"],
+    "recipe_type": ["shaped", "shapeless", "smelting"],
+    "smelting_kind": ["smelting", "blasting", "smoking", "campfire_cooking"]
+  },
+  "goalParams": {
+    "float": [], "melee_attack": ["speed"], "wander": ["speed"], "look_at_player": ["distance"], "random_look": [],
+    "panic": ["speed"], "avoid": ["target", "distance", "speed"], "leap_at_target": ["strength"], "flee_sun": ["speed"],
+    "hurt_by": [], "nearest": ["target", "must_see"]
+  },
+  "textureSizes": { "item": [16, 16], "block": [16, 16], "entity:humanoid": [64, 64], "entity:spider": [64, 32], "entity:pig": [64, 32] },
+  "sections": {
+    "item": {
+      "label": "Item", "plural": "Items", "api": "items", "kind": "item",
+      "fields": [
+        {"key": "id", "label": "ID", "type": "id", "required": true, "help": "Lowercase letters, digits and underscores. The full id becomes <mod>:<id>."},
+        {"key": "name", "label": "Display name", "type": "string"},
+        {"key": "names", "label": "Translations", "type": "map", "help": "language code (e.g. de_de) -> display name"},
+        {"key": "texture", "label": "Texture", "type": "texture", "kind": "item", "help": "A 16x16 PNG. Leave the name empty to use the item id."},
+        {"key": "model", "label": "Model", "type": "enum", "enum": "item_model", "default": "generated", "help": "'handheld' holds the item like a tool. Tools default to handheld."},
+        {"key": "max_stack_size", "label": "Max stack size", "type": "int", "min": 1, "max": 99, "default": 64},
+        {"key": "durability", "label": "Durability", "type": "int", "min": 0, "max": 100000, "default": 0, "help": "Above 0 makes the item a single, damageable item."},
+        {"key": "rarity", "label": "Rarity", "type": "enum", "enum": "rarity", "default": "common"},
+        {"key": "fireproof", "label": "Fireproof", "type": "bool", "default": false},
+        {"key": "glint", "label": "Enchantment glint", "type": "bool", "default": false},
+        {"key": "tooltip", "label": "Tooltip lines", "type": "strings"},
+        {"key": "creative_tab", "label": "Creative tab", "type": "enum", "enum": "creative_tab", "default": "auto"},
+        {"key": "food", "label": "Food", "type": "object", "optional": true, "fields": [
+          {"key": "nutrition", "label": "Nutrition", "type": "int", "min": 0, "max": 20, "default": 4},
+          {"key": "saturation", "label": "Saturation", "type": "number", "min": 0, "max": 20, "default": 0.3},
+          {"key": "always_edible", "label": "Always edible", "type": "bool", "default": false}
+        ]},
+        {"key": "tool", "label": "Tool", "type": "object", "optional": true, "fields": [
+          {"key": "kind", "label": "Kind", "type": "enum", "enum": "tool_kind", "default": "sword", "always": true},
+          {"key": "tier", "label": "Tier", "type": "enum", "enum": "tool_tier", "default": "iron"},
+          {"key": "attack_damage", "label": "Attack damage", "type": "number", "min": 0, "max": 1000, "default": null},
+          {"key": "attack_speed", "label": "Attack speed", "type": "number", "min": -3.9, "max": 100, "default": null}
+        ]},
+        {"key": "on_use", "label": "on_use (right click in air)", "type": "code", "help": "ctx: player, world, item, hand"},
+        {"key": "on_use_on_block", "label": "on_use_on_block", "type": "code", "help": "ctx: player, world, item, hand, x, y, z, block, face"},
+        {"key": "on_hit_entity", "label": "on_hit_entity", "type": "code", "help": "ctx: attacker, target, world, item"}
+      ]
+    },
+    "block": {
+      "label": "Block", "plural": "Blocks", "api": "blocks", "kind": "block",
+      "fields": [
+        {"key": "id", "label": "ID", "type": "id", "required": true},
+        {"key": "name", "label": "Display name", "type": "string"},
+        {"key": "names", "label": "Translations", "type": "map"},
+        {"key": "texture", "label": "Texture (all faces)", "type": "texture", "kind": "block", "help": "A 16x16 PNG. Empty name = block id."},
+        {"key": "textures", "label": "Per-face textures", "type": "object", "optional": true, "help": "Replaces the single texture. Each face needs a texture name.", "fields": [
+          {"key": "all", "label": "All", "type": "texture", "kind": "block"},
+          {"key": "top", "label": "Top", "type": "texture", "kind": "block"},
+          {"key": "bottom", "label": "Bottom", "type": "texture", "kind": "block"},
+          {"key": "side", "label": "Side", "type": "texture", "kind": "block"},
+          {"key": "end", "label": "End (top+bottom)", "type": "texture", "kind": "block"},
+          {"key": "north", "label": "North", "type": "texture", "kind": "block"},
+          {"key": "south", "label": "South", "type": "texture", "kind": "block"},
+          {"key": "east", "label": "East", "type": "texture", "kind": "block"},
+          {"key": "west", "label": "West", "type": "texture", "kind": "block"}
+        ]},
+        {"key": "model", "label": "Model", "type": "enum", "enum": "block_model", "default": "cube"},
+        {"key": "hardness", "label": "Hardness", "type": "number", "min": 0, "max": 1000000, "default": 1.5},
+        {"key": "unbreakable", "label": "Unbreakable", "type": "bool", "default": false},
+        {"key": "resistance", "label": "Blast resistance", "type": "number", "min": 0, "max": 3600000, "default": null, "help": "Empty = same as hardness."},
+        {"key": "light_level", "label": "Light level", "type": "int", "min": 0, "max": 15, "default": 0},
+        {"key": "sounds", "label": "Sounds", "type": "enum", "enum": "sounds", "default": "stone"},
+        {"key": "requires_tool", "label": "Requires correct tool to drop", "type": "bool", "default": false},
+        {"key": "tool", "label": "Mined fastest with", "type": "enum", "enum": "block_tool", "default": ""},
+        {"key": "tool_tier", "label": "Minimum tool tier", "type": "enum", "enum": "block_tier", "default": ""},
+        {"key": "friction", "label": "Friction", "type": "number", "min": 0, "max": 1, "default": 0.6},
+        {"key": "no_collision", "label": "No collision", "type": "bool", "default": false},
+        {"key": "transparent", "label": "Transparent", "type": "bool", "default": false},
+        {"key": "render", "label": "Render layer", "type": "enum", "enum": "render", "default": "", "help": "Empty = solid (cutout when transparent)."},
+        {"key": "drops", "label": "Drops", "type": "blockdrops", "fields": [
+          {"key": "item", "label": "Item", "type": "itemref", "required": true},
+          {"key": "count", "label": "Count", "type": "int", "min": 0, "max": 64, "default": null},
+          {"key": "min", "label": "Min", "type": "int", "min": 0, "max": 64, "default": null},
+          {"key": "max", "label": "Max", "type": "int", "min": 0, "max": 64, "default": null},
+          {"key": "chance", "label": "Chance (0-1)", "type": "number", "min": 0, "max": 1, "default": null}
+        ]},
+        {"key": "item_enabled", "label": "Has an item form", "type": "bool", "default": true},
+        {"key": "item", "label": "Block item options", "type": "object", "optional": false, "when": {"item_enabled": true}, "fields": [
+          {"key": "name", "label": "Item name", "type": "string"},
+          {"key": "max_stack_size", "label": "Max stack size", "type": "int", "min": 1, "max": 99, "default": 64},
+          {"key": "rarity", "label": "Rarity", "type": "enum", "enum": "rarity", "default": "common"},
+          {"key": "fireproof", "label": "Fireproof", "type": "bool", "default": false},
+          {"key": "glint", "label": "Glint", "type": "bool", "default": false},
+          {"key": "tooltip", "label": "Tooltip lines", "type": "strings"},
+          {"key": "creative_tab", "label": "Creative tab", "type": "enum", "enum": "creative_tab", "default": "auto"}
+        ]},
+        {"key": "on_use", "label": "on_use (right click)", "type": "code", "help": "ctx: world, x, y, z, block, player"},
+        {"key": "on_step_on", "label": "on_step_on", "type": "code", "help": "ctx: world, x, y, z, block, entity"},
+        {"key": "on_placed", "label": "on_placed", "type": "code", "help": "ctx: world, x, y, z, block, player"},
+        {"key": "on_broken", "label": "on_broken", "type": "code", "help": "ctx: world, x, y, z, block, player"}
+      ]
+    },
+    "mob": {
+      "label": "Mob", "plural": "Mobs", "api": "entities", "kind": "entity",
+      "fields": [
+        {"key": "id", "label": "ID", "type": "id", "required": true},
+        {"key": "name", "label": "Display name", "type": "string"},
+        {"key": "names", "label": "Translations", "type": "map"},
+        {"key": "base", "label": "Base model", "type": "enum", "enum": "base", "default": "humanoid", "help": "Which vanilla model and texture layout the mob uses."},
+        {"key": "category", "label": "Category", "type": "enum", "enum": "category", "default": "monster"},
+        {"key": "texture", "label": "Texture", "type": "texture", "kind": "entity", "help": "64x64 for humanoid, 64x32 for spider and pig. Empty name = mob id."},
+        {"key": "width", "label": "Hitbox width", "type": "number", "min": 0.1, "max": 8, "default": 0.6},
+        {"key": "height", "label": "Hitbox height", "type": "number", "min": 0.1, "max": 8, "default": 1.8},
+        {"key": "scale", "label": "Render scale", "type": "number", "min": 0.1, "max": 8, "default": 1.0},
+        {"key": "fire_immune", "label": "Fire immune", "type": "bool", "default": false},
+        {"key": "experience", "label": "XP dropped", "type": "int", "min": 0, "max": 1000, "default": null, "help": "Empty = 5 for monsters, 1 otherwise."},
+        {"key": "attributes", "label": "Attributes", "type": "object", "optional": false, "fields": [
+          {"key": "max_health", "label": "Max health", "type": "number", "min": 0, "max": 1024, "default": 20},
+          {"key": "movement_speed", "label": "Movement speed", "type": "number", "min": 0, "max": 1024, "default": 0.25},
+          {"key": "attack_damage", "label": "Attack damage", "type": "number", "min": 0, "max": 1024, "default": null},
+          {"key": "follow_range", "label": "Follow range", "type": "number", "min": 0, "max": 1024, "default": null},
+          {"key": "armor", "label": "Armor", "type": "number", "min": 0, "max": 1024, "default": null},
+          {"key": "knockback_resistance", "label": "Knockback resistance", "type": "number", "min": 0, "max": 1024, "default": null}
+        ]},
+        {"key": "goals", "label": "AI goals (top = highest priority)", "type": "goals"},
+        {"key": "targets", "label": "Target selectors", "type": "targets"},
+        {"key": "drops", "label": "Loot", "type": "list", "fields": [
+          {"key": "item", "label": "Item", "type": "itemref", "required": true},
+          {"key": "count", "label": "Count", "type": "int", "min": 0, "max": 64, "default": null},
+          {"key": "min", "label": "Min", "type": "int", "min": 0, "max": 64, "default": null},
+          {"key": "max", "label": "Max", "type": "int", "min": 0, "max": 64, "default": null},
+          {"key": "chance", "label": "Chance (0-1)", "type": "number", "min": 0, "max": 1, "default": null}
+        ]},
+        {"key": "spawn_egg", "label": "Spawn egg", "type": "object", "optional": true, "fields": [
+          {"key": "primary", "label": "Primary colour", "type": "color", "default": "#44aa44"},
+          {"key": "secondary", "label": "Secondary colour", "type": "color", "default": "#225522"}
+        ]},
+        {"key": "on_spawn", "label": "on_spawn", "type": "code", "help": "ctx: entity, world"},
+        {"key": "on_tick", "label": "on_tick", "type": "code", "help": "ctx: entity, world"},
+        {"key": "on_hurt", "label": "on_hurt (return false to cancel)", "type": "code", "help": "ctx: entity, world, amount, source, attacker"},
+        {"key": "on_death", "label": "on_death", "type": "code", "help": "ctx: entity, world, source, killer"},
+        {"key": "on_interact", "label": "on_interact (right click)", "type": "code", "help": "ctx: player, entity, world, item, hand"}
+      ]
+    },
+    "recipe": {
+      "label": "Recipe", "plural": "Recipes", "api": "recipes",
+      "fields": [
+        {"key": "id", "label": "ID", "type": "id", "required": true},
+        {"key": "type", "label": "Type", "type": "enum", "enum": "recipe_type", "default": "shaped", "always": true},
+        {"key": "pattern", "label": "Pattern (3x3, space = empty)", "type": "pattern", "when": {"type": "shaped"}},
+        {"key": "key", "label": "Key (character -> item)", "type": "list", "when": {"type": "shaped"}, "fields": [
+          {"key": "char", "label": "Char", "type": "string", "required": true},
+          {"key": "item", "label": "Item", "type": "itemref", "required": true}
+        ]},
+        {"key": "ingredients", "label": "Ingredients (1-9)", "type": "strings", "when": {"type": "shapeless"}},
+        {"key": "input", "label": "Input", "type": "itemref", "when": {"type": "smelting"}},
+        {"key": "kind", "label": "Furnace", "type": "enum", "enum": "smelting_kind", "default": "smelting", "when": {"type": "smelting"}},
+        {"key": "experience", "label": "Experience", "type": "number", "default": 0.1, "when": {"type": "smelting"}},
+        {"key": "time", "label": "Cooking time (ticks)", "type": "int", "default": null, "when": {"type": "smelting"}},
+        {"key": "result", "label": "Result", "type": "itemref", "required": true},
+        {"key": "count", "label": "Count", "type": "int", "min": 1, "max": 64, "default": 1, "when": {"type": ["shaped", "shapeless"]}}
+      ]
+    }
+  }
+}
