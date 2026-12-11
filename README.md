@@ -96,3 +96,7 @@ scripts/smoke-server.sh  real dedicated-server smoke test (downloads the server,
 Minecraft is a trademark of Mojang/Microsoft. LuaCraft never ships Minecraft code or assets: the launcher downloads
 them from Mojang's servers on your machine. By running a dedicated server you accept the
 [Minecraft EULA](https://aka.ms/MinecraftEULA) (`--eula`).
+
+## Mod creator
+
+`luacraft editor` starts a local web editor with forms, live Lua, validation and a Launch button. See [docs/editor.md](docs/editor.md).
