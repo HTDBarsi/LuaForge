@@ -28,3 +28,18 @@ tasks.register('prepareMinecraft', JavaExec) {
 	outputs.file(new File(devCache, "mapped/${minecraft_version}/client-mojmap.jar"))
 	outputs.upToDateWhen { new File(devCache, "mapped/${minecraft_version}/client-mojmap.jar").isFile() }
 }
+
+// Opt-in end-to-end tests that start the real game (network on first use): ./gradlew e2eTest
+tasks.register('e2eTest', Test) {
+	group = 'verification'
+	description = 'Runs the editor launch end-to-end test against a real headless Minecraft server.'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	dependsOn ':dist'
+	filter { includeTestsMatching '*E2ETest' }
+	systemProperty 'luacraft.e2e', 'true'
+	systemProperty 'luacraft.dist', rootProject.layout.buildDirectory.dir('dist/luacraft').get().asFile.absolutePath
+	systemProperty 'luacraft.e2e.home', System.getenv('LUACRAFT_E2E_HOME') ?: rootProject.layout.buildDirectory.dir('e2e-home').get().asFile.absolutePath
+	testLogging { events 'passed', 'failed'; showStandardStreams = true }
+	outputs.upToDateWhen { false }
+}
