@@ -86,11 +86,11 @@
    "method": "destroyBlock",
    "at": "return",
    "mode": "call",
-   "hook": "dev/luacraft/loader/Hooks.blockBroken(Lnet/minecraft/server/level/ServerPlayerGameMode;Lnet/minecraft/core/BlockPos;Z)V",
+   "hook": "dev/luacraft/loader/Hooks.blockBroken(ZLnet/minecraft/server/level/ServerPlayerGameMode;Lnet/minecraft/core/BlockPos;)V",
    "args": [
+    "return",
     "this",
-    "arg0",
-    "return"
+    "arg0"
    ],
    "side": "both",
    "desc": "(Lnet/minecraft/core/BlockPos;)Z"

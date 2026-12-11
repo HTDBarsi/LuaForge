@@ -62,7 +62,7 @@ final class Commands {
 	}
 
 	private static final java.util.Set<String> FLAGS = Main.set("strict-hooks", "dry-run", "eula", "smoke", "no-java-download", "install", "server", "client", "no-assets");
-	private static final java.util.Set<String> VALUED = Main.set("java", "version", "game-dir", "username", "memory", "jvm-arg", "arg", "command", "smoke-timeout", "home", "out", "name");
+	private static final java.util.Set<String> VALUED = Main.set("java", "version", "game-dir", "username", "memory", "jvm-arg", "arg", "command", "expect", "smoke-timeout", "home", "out", "name");
 
 	private void print(JsonObject o) {
 		out.println(Json.COMPACT.toJson(o));
@@ -126,6 +126,7 @@ final class Commands {
 		o.smoke = a.flag("smoke");
 		o.dryRun = a.flag("dry-run");
 		o.serverCommands.addAll(a.values("command"));
+		o.expectLines.addAll(a.values("expect"));
 		if (a.value("smoke-timeout") != null) {
 			o.smokeTimeoutSeconds = Integer.parseInt(a.value("smoke-timeout"));
 		}
@@ -184,7 +185,7 @@ final class Commands {
 		Path props = instance.resolve("server.properties");
 		if (!Files.isRegularFile(props)) {
 			Files.writeString(props, String.join("\n",
-					"online-mode=false", "level-type=minecraft\\:flat", "spawn-protection=0", "view-distance=4",
+					"online-mode=false", "spawn-protection=0", "view-distance=4",
 					"simulation-distance=4", "motd=LuaCraft dev server", "enable-command-block=true", "max-tick-time=-1",
 					"sync-chunk-writes=false", "").replace("\n", System.lineSeparator()));
 		}

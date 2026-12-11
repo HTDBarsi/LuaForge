@@ -53,7 +53,7 @@ public final class Hooks {
 	public static void registriesFreeze() {
 		LuaCraftLoader l = L();
 		if (l != null) {
-			l.reportHooks();
+			l.reportHookProblems();
 			try {
 				l.loadContent();
 			} catch (RuntimeException e) {
@@ -97,6 +97,7 @@ public final class Hooks {
 			LuaTable t = new LuaTable();
 			t.set("server", LuaHandles.server(new McServer(server)));
 			l.runtime.events.fire("server_stopping", t);
+			l.reportHookSummary();
 		}
 	}
 
@@ -139,7 +140,7 @@ public final class Hooks {
 		return ok;
 	}
 
-	public static void blockBroken(ServerPlayerGameMode mode, BlockPos pos, boolean broken) {
+	public static void blockBroken(boolean broken, ServerPlayerGameMode mode, BlockPos pos) {
 		LuaCraftLoader l = L();
 		if (l == null || !broken || !l.runtime.events.hasHandlers("block_broken")) {
 			return;

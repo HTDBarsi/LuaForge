@@ -58,6 +58,9 @@ public final class BootMain {
 			for (String p : transformer.problems()) {
 				lines.add("problem|" + p);
 			}
+			for (String a : transformer.applied()) {
+				lines.add("applied|" + a);
+			}
 			for (HookSpec h : transformer.unapplied()) {
 				lines.add("unapplied|" + h.side + "|" + h.id);
 			}

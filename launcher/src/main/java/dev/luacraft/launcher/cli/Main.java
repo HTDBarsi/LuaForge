@@ -44,6 +44,7 @@ public final class Main {
 			"  --eula              Server: accept the Minecraft EULA (https://aka.ms/MinecraftEULA)",
 			"  --smoke             Server: wait for startup, run --command lines, stop, and verify",
 			"  --command <cmd>     Server smoke: console command to run after startup (repeatable)",
+			"  --expect <text>     Server smoke: output must contain this text (repeatable)",
 			"  --smoke-timeout <s> Server smoke: seconds to wait for startup (default 300)",
 			"",
 			"Exit codes: 0 ok, 1 failure, 2 usage error.");

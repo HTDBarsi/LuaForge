@@ -250,13 +250,6 @@ public final class HookTransformer {
 				default:
 					break;
 			}
-			if (atReturn && h.mode != HookSpec.Mode.CALL) {
-				// cancel/override at return would leave a dangling copy; not supported
-				throw new IllegalStateException("only 'call' hooks are supported at return: " + h.id);
-			}
-			if (usesReturn && returnType.getSort() != Type.VOID && h.mode == HookSpec.Mode.CALL) {
-				// the DUP'd value was consumed as hook argument; nothing else to do
-			}
 		}
 
 		private void emitDefaultReturn() {

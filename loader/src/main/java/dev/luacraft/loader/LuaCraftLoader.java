@@ -76,6 +76,7 @@ public final class LuaCraftLoader {
 			return;
 		}
 		contentLoaded = true;
+		net.minecraft.SharedConstants.CHECK_DATA_FIXER_SCHEMA = false;
 		String entry = config.isClient() ? "client" : "server";
 		for (LuaMod mod : mods) {
 			ModContext ctx = runtime.create(mod);
@@ -93,15 +94,34 @@ public final class LuaCraftLoader {
 				runtime.content.commands.size(), runtime.content.recipes.size(), pack.files.size());
 	}
 
-	public void reportHooks() {
-		List<String> lines = hookReport.get();
-		for (String l : lines) {
+	/** At startup only hard problems matter; hooks on classes that are not loaded yet are applied when they load. */
+	public void reportHookProblems() {
+		for (String l : hookReport.get()) {
+			String[] p = l.split("\\|", 2);
+			if (p[0].equals("problem")) {
+				LOG.error("Hook problem: {}", p[1]);
+			}
+		}
+	}
+
+	/** Logged at shutdown: which hooks were exercised during this session. */
+	public void reportHookSummary() {
+		List<String> applied = new ArrayList<>();
+		List<String> pending = new ArrayList<>();
+		for (String l : hookReport.get()) {
 			String[] p = l.split("\\|");
 			if (p[0].equals("problem")) {
 				LOG.error("Hook problem: {}", p[1]);
+			} else if (p[0].equals("applied")) {
+				applied.add(p[1]);
 			} else if (p[0].equals("unapplied") && (p[1].equals("both") || p[1].equals(config.side))) {
-				LOG.warn("Hook was never applied: {}", p[2]);
+				pending.add(p[2]);
 			}
+		}
+		LOG.info("LuaCraft hooks: {} applied, {} not exercised in this session", applied.size(), pending.size());
+		pending.forEach(h -> LOG.debug("Hook not exercised: {}", h));
+		if (config.strictHooks && !pending.isEmpty()) {
+			LOG.warn("--strict-hooks: {} hook(s) were never applied: {}", pending.size(), pending);
 		}
 	}
 

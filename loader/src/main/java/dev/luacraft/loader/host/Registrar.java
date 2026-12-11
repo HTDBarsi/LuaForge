@@ -58,8 +58,36 @@ public final class Registrar implements ContentSink {
 		return ENTITY_DEFS.get(type);
 	}
 
+	/** Attribute holders are only bound once the registries freeze, so suppliers are built on first use. */
 	public static AttributeSupplier attributes(EntityType<?> type) {
-		return ATTRIBUTES.get(type);
+		EntityDef def = ENTITY_DEFS.get(type);
+		return def == null ? null : ATTRIBUTES.computeIfAbsent(type, t -> buildAttributes(def));
+	}
+
+	private static AttributeSupplier buildAttributes(EntityDef def) {
+		boolean monster = def.category.equals("monster");
+		AttributeSupplier.Builder ab = monster
+				? net.minecraft.world.entity.monster.Monster.createMonsterAttributes()
+				: net.minecraft.world.entity.Mob.createMobAttributes();
+		def.attributes.forEach((k, v) -> {
+			switch (k) {
+				case "max_health": ab.add(Attributes.MAX_HEALTH, v); break;
+				case "movement_speed": ab.add(Attributes.MOVEMENT_SPEED, v); break;
+				case "attack_damage": ab.add(Attributes.ATTACK_DAMAGE, v); break;
+				case "follow_range": ab.add(Attributes.FOLLOW_RANGE, v); break;
+				case "armor": ab.add(Attributes.ARMOR, v); break;
+				case "knockback_resistance": ab.add(Attributes.KNOCKBACK_RESISTANCE, v); break;
+				default: break;
+			}
+		});
+		if (!def.attributes.containsKey("attack_damage")) {
+			ab.add(Attributes.ATTACK_DAMAGE, 2.0);
+		}
+		if (def.scale != 1.0) {
+			ab.add(Attributes.SCALE, def.scale);
+		}
+		return ab.build();
+
 	}
 
 	/** Items that should be appended to vanilla creative tabs: tab path to items. */
@@ -199,6 +227,15 @@ public final class Registrar implements ContentSink {
 
 	@Override
 	public void registerEntity(EntityDef def) {
+		try {
+			registerEntity0(def);
+		} catch (RuntimeException e) {
+			LuaCraftLoader.LOG.error("Registering entity " + def.fullId() + " failed", e);
+			throw e;
+		}
+	}
+
+	private void registerEntity0(EntityDef def) {
 		Identifier id = id(def.fullId());
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id);
 		boolean monster = def.category.equals("monster");
@@ -214,28 +251,6 @@ public final class Registrar implements ContentSink {
 		Registry.register(BuiltInRegistries.ENTITY_TYPE, key, type);
 		ENTITY_DEFS.put(type, def);
 		entityTypes.put(def.fullId(), type);
-
-		AttributeSupplier.Builder ab = monster
-				? net.minecraft.world.entity.monster.Monster.createMonsterAttributes()
-				: net.minecraft.world.entity.Mob.createMobAttributes();
-		def.attributes.forEach((k, v) -> {
-			switch (k) {
-				case "max_health": ab.add(Attributes.MAX_HEALTH, v); break;
-				case "movement_speed": ab.add(Attributes.MOVEMENT_SPEED, v); break;
-				case "attack_damage": ab.add(Attributes.ATTACK_DAMAGE, v); break;
-				case "follow_range": ab.add(Attributes.FOLLOW_RANGE, v); break;
-				case "armor": ab.add(Attributes.ARMOR, v); break;
-				case "knockback_resistance": ab.add(Attributes.KNOCKBACK_RESISTANCE, v); break;
-				default: break;
-			}
-		});
-		if (!def.attributes.containsKey("attack_damage")) {
-			ab.add(Attributes.ATTACK_DAMAGE, 2.0);
-		}
-		if (def.scale != 1.0) {
-			ab.add(Attributes.SCALE, def.scale);
-		}
-		ATTRIBUTES.put(type, ab.build());
 
 		if (def.eggPrimary != null) {
 			ResourceKey<Item> eggKey = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg"));

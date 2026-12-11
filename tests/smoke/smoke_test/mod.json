@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "smoke_test",
+  "version": "1.0.0",
+  "name": "LuaCraft smoke test",
+  "description": "Checks, inside a real dedicated server, that the example mods registered their content and that Lua callbacks run.",
+  "luacraft": ">=0.1",
+  "minecraft": "1.21.11",
+  "entrypoints": { "main": "scripts/main.lua" }
+}
