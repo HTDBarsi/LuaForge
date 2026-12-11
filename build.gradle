@@ -1,0 +1,23 @@
+subprojects {
+	apply plugin: 'java-library'
+
+	group = 'dev.luacraft'
+	version = rootProject.luacraft_version
+
+	repositories {
+		mavenCentral()
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = 'UTF-8'
+	}
+
+	tasks.withType(Test).configureEach {
+		useJUnitPlatform()
+		systemProperty 'java.awt.headless', 'true'
+		testLogging {
+			events 'failed'
+			exceptionFormat = 'full'
+		}
+	}
+}

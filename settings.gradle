@@ -1,0 +1,3 @@
+rootProject.name = 'luacraft'
+
+include 'core', 'launcher', 'loader'

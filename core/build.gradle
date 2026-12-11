@@ -1,0 +1,16 @@
+// Pure-Java part of LuaCraft: mod manifest, discovery, the sandboxed Lua runtime and the Lua API,
+// definitions of Lua-declared content, and the generator for resource/data packs.
+// No Minecraft dependency, so it is unit-testable and usable from the CLI (`luacraft validate`).
+tasks.withType(JavaCompile).configureEach {
+	options.release = 17
+}
+
+dependencies {
+	api "org.luaj:luaj-jse:${luaj_version}"
+	api "com.google.code.gson:gson:${gson_version}"
+
+	testImplementation platform("org.junit:junit-bom:${junit_version}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation "com.google.jimfs:jimfs:${jimfs_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

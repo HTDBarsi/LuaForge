@@ -1,0 +1,19 @@
+// The launcher: downloads Minecraft, remaps it to Mojang names, patches it at class-load time
+// and starts it. It also contains the `luacraft` CLI. Targets Java 17 so the CLI itself can run
+// on an older JVM; the game gets a Java 21+ runtime (found or downloaded).
+tasks.withType(JavaCompile).configureEach {
+	options.release = 17
+}
+
+dependencies {
+	api "com.google.code.gson:gson:${gson_version}"
+	api "org.ow2.asm:asm:${asm_version}"
+	api "org.ow2.asm:asm-commons:${asm_version}"
+	api "org.ow2.asm:asm-tree:${asm_version}"
+	implementation project(':core')
+
+	testImplementation platform("org.junit:junit-bom:${junit_version}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation "com.google.jimfs:jimfs:${jimfs_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
