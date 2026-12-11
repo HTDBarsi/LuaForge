@@ -1535,6 +1535,8 @@
 	function saveNow() {
 		clearTimeout(saveTimer);
 		clearTimeout(customTimer);
+		saveTimer = null;
+		customTimer = null;
 		saving = saving.then(doSave);
 		return saving;
 	}
@@ -1557,7 +1559,7 @@
 				project.custom = W.customEditor.getValue();
 			}
 			if (S.p === project) {
-				S.saveState = saveTimer || customTimer ? 'dirty' : 'saved';
+				S.saveState = saveTimer || customTimer || customDirty ? 'dirty' : 'saved';
 				updateSaveState();
 				if (W) {
 					refreshGenerated();
@@ -1770,7 +1772,9 @@
 			return;
 		}
 		children.forEach(function (c) {
-			W.banner.appendChild(typeof c === 'string' ? h('span', { class: 'msg', text: c }) : c);
+			if (c) {
+				W.banner.appendChild(typeof c === 'string' ? h('span', { class: 'msg', text: c }) : c);
+			}
 		});
 	}
 
@@ -1831,6 +1835,12 @@
 			return;
 		}
 		await saveNow();
+		var checked = await validateNow(false);
+		if (checked && !checked.ok) {
+			setTab('problems');
+			toast('Fix the errors before launching.', 'err');
+			return;
+		}
 		var st = await refreshStatus(true);
 		var side = S.launchOpts.side;
 		if (!st || !st.ready[side]) {
