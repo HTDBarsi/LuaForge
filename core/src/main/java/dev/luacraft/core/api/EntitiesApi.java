@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 final class EntitiesApi {
-	static final String[] BASES = {"humanoid", "pig", "cow", "chicken", "spider"};
+	static final String[] BASES = {"humanoid", "pig", "spider"};
 	static final String[] CATEGORIES = {"monster", "creature", "ambient"};
 	static final List<String> ATTRIBUTES = List.of("max_health", "movement_speed", "attack_damage", "follow_range", "armor", "knockback_resistance");
 	static final List<String> GOALS = List.of("float", "melee_attack", "wander", "look_at_player", "random_look", "panic", "avoid", "leap_at_target", "flee_sun");

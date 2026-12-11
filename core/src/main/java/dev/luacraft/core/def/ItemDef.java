@@ -45,8 +45,8 @@ public final class ItemDef {
 	public final List<String> tooltip = new ArrayList<>();
 	/** True for the implicit item of a block; its model/lang are produced by the block. */
 	public boolean blockItem;
-	/** Creative tab: {@code mod} (default, the mod's own tab) or {@code none}. */
-	public String creativeTab = "mod";
+	/** Vanilla creative tab id (path), {@code auto} (chosen from the item kind) or {@code none}. */
+	public String creativeTab = "auto";
 
 	public LuaCallback onUse;
 	public LuaCallback onUseOnBlock;

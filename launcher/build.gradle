@@ -17,3 +17,14 @@ dependencies {
 	testImplementation "com.google.jimfs:jimfs:${jimfs_version}"
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
+def devCache = rootProject.layout.projectDirectory.dir('.luacraft-dev/cache').asFile
+
+// Downloads Minecraft and remaps it to Mojang names (cached) so the :loader module can compile against it.
+tasks.register('prepareMinecraft', JavaExec) {
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'dev.luacraft.launcher.cli.DevSetup'
+	args devCache.absolutePath, minecraft_version
+	outputs.file(new File(devCache, "mapped/${minecraft_version}/client-mojmap.jar"))
+	outputs.upToDateWhen { new File(devCache, "mapped/${minecraft_version}/client-mojmap.jar").isFile() }
+}

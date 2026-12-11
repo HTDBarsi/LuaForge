@@ -42,7 +42,7 @@ public final class EntityDef {
 	public String id;
 	public String name;
 	public final Map<String, String> names = new LinkedHashMap<>();
-	/** Vanilla mob model/renderer to reuse: humanoid, pig, cow, chicken, spider. */
+	/** Vanilla mob model/renderer to reuse: humanoid, pig, spider. */
 	public String base = "humanoid";
 	/** monster, creature, ambient */
 	public String category = "monster";

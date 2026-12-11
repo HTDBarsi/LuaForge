@@ -1,0 +1,208 @@
+{
+ "hooks": [
+  {
+   "class": "net.minecraft.core.registries.BuiltInRegistries",
+   "method": "freeze",
+   "at": "head",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.registriesFreeze()V",
+   "args": [],
+   "side": "both",
+   "desc": "()V"
+  },
+  {
+   "class": "net.minecraft.commands.Commands",
+   "method": "<init>",
+   "at": "return",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.commandsCreated(Lnet/minecraft/commands/Commands;)V",
+   "args": [
+    "this"
+   ],
+   "side": "both"
+  },
+  {
+   "class": "net.minecraft.server.MinecraftServer",
+   "method": "tickServer",
+   "at": "head",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.serverTick(Lnet/minecraft/server/MinecraftServer;)V",
+   "args": [
+    "this"
+   ],
+   "side": "both",
+   "desc": "(Ljava/util/function/BooleanSupplier;)V"
+  },
+  {
+   "class": "net.minecraft.server.MinecraftServer",
+   "method": "stopServer",
+   "at": "head",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.serverStopping(Lnet/minecraft/server/MinecraftServer;)V",
+   "args": [
+    "this"
+   ],
+   "side": "both",
+   "desc": "()V"
+  },
+  {
+   "class": "net.minecraft.server.players.PlayerList",
+   "method": "placeNewPlayer",
+   "at": "return",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.playerJoin(Lnet/minecraft/server/level/ServerPlayer;)V",
+   "args": [
+    "arg1"
+   ],
+   "side": "both"
+  },
+  {
+   "class": "net.minecraft.server.players.PlayerList",
+   "method": "remove",
+   "at": "head",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.playerLeave(Lnet/minecraft/server/level/ServerPlayer;)V",
+   "args": [
+    "arg0"
+   ],
+   "side": "both",
+   "desc": "(Lnet/minecraft/server/level/ServerPlayer;)V"
+  },
+  {
+   "class": "net.minecraft.server.level.ServerPlayerGameMode",
+   "method": "destroyBlock",
+   "at": "head",
+   "mode": "cancel",
+   "hook": "dev/luacraft/loader/Hooks.blockBreak(Lnet/minecraft/server/level/ServerPlayerGameMode;Lnet/minecraft/core/BlockPos;)Z",
+   "args": [
+    "this",
+    "arg0"
+   ],
+   "side": "both",
+   "desc": "(Lnet/minecraft/core/BlockPos;)Z"
+  },
+  {
+   "class": "net.minecraft.server.level.ServerPlayerGameMode",
+   "method": "destroyBlock",
+   "at": "return",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.blockBroken(Lnet/minecraft/server/level/ServerPlayerGameMode;Lnet/minecraft/core/BlockPos;Z)V",
+   "args": [
+    "this",
+    "arg0",
+    "return"
+   ],
+   "side": "both",
+   "desc": "(Lnet/minecraft/core/BlockPos;)Z"
+  },
+  {
+   "class": "net.minecraft.server.level.ServerPlayerGameMode",
+   "method": "useItem",
+   "at": "head",
+   "mode": "override",
+   "hook": "dev/luacraft/loader/Hooks.useItem(Lnet/minecraft/server/level/ServerPlayerGameMode;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
+   "args": [
+    "this",
+    "arg0",
+    "arg1",
+    "arg2",
+    "arg3"
+   ],
+   "side": "both"
+  },
+  {
+   "class": "net.minecraft.server.level.ServerLevel",
+   "method": "addFreshEntity",
+   "at": "head",
+   "mode": "cancel",
+   "hook": "dev/luacraft/loader/Hooks.entitySpawn(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)Z",
+   "args": [
+    "this",
+    "arg0"
+   ],
+   "side": "both",
+   "desc": "(Lnet/minecraft/world/entity/Entity;)Z"
+  },
+  {
+   "class": "net.minecraft.world.entity.LivingEntity",
+   "method": "die",
+   "at": "head",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.entityDeath(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;)V",
+   "args": [
+    "this",
+    "arg0"
+   ],
+   "side": "both",
+   "desc": "(Lnet/minecraft/world/damagesource/DamageSource;)V"
+  },
+  {
+   "class": "net.minecraft.world.entity.ai.attributes.DefaultAttributes",
+   "method": "getSupplier",
+   "at": "head",
+   "mode": "override",
+   "hook": "dev/luacraft/loader/Hooks.defaultAttributes(Lnet/minecraft/world/entity/EntityType;)Lnet/minecraft/world/entity/ai/attributes/AttributeSupplier;",
+   "args": [
+    "arg0"
+   ],
+   "side": "both"
+  },
+  {
+   "class": "net.minecraft.world.entity.ai.attributes.DefaultAttributes",
+   "method": "validate",
+   "at": "head",
+   "mode": "cancel",
+   "hook": "dev/luacraft/loader/Hooks.validateAttributes()Z",
+   "args": [],
+   "side": "both",
+   "desc": "()V"
+  },
+  {
+   "class": "net.minecraft.server.packs.repository.PackRepository",
+   "method": "discoverAvailable",
+   "at": "return",
+   "mode": "override",
+   "hook": "dev/luacraft/loader/Hooks.availablePacks(Ljava/util/Map;Lnet/minecraft/server/packs/repository/PackRepository;)Ljava/util/Map;",
+   "args": [
+    "return",
+    "this"
+   ],
+   "side": "both",
+   "desc": "()Ljava/util/Map;"
+  },
+  {
+   "class": "net.minecraft.world.item.CreativeModeTab",
+   "method": "buildContents",
+   "at": "return",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.creativeTabBuilt(Lnet/minecraft/world/item/CreativeModeTab;)V",
+   "args": [
+    "this"
+   ],
+   "side": "client"
+  },
+  {
+   "class": "net.minecraft.client.Minecraft",
+   "method": "tick",
+   "at": "return",
+   "mode": "call",
+   "hook": "dev/luacraft/loader/Hooks.clientTick()V",
+   "args": [],
+   "side": "client",
+   "desc": "()V"
+  },
+  {
+   "class": "net.minecraft.client.renderer.entity.EntityRenderers",
+   "method": "createEntityRenderers",
+   "at": "return",
+   "mode": "override",
+   "hook": "dev/luacraft/loader/client/ClientSupport.entityRenderers(Ljava/util/Map;Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;)Ljava/util/Map;",
+   "args": [
+    "return",
+    "arg0"
+   ],
+   "side": "client",
+   "desc": "(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;)Ljava/util/Map;"
+  }
+ ]
+}

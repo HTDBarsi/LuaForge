@@ -13,6 +13,8 @@ import org.luaj.vm2.LuaValue;
 final class ItemsApi {
 	static final String[] RARITIES = {"common", "uncommon", "rare", "epic"};
 	static final String[] TOOL_KINDS = {"sword", "pickaxe", "axe", "shovel", "hoe"};
+	static final String[] CREATIVE_TABS = {"auto", "none", "building_blocks", "colored_blocks", "natural_blocks", "functional_blocks",
+			"redstone_blocks", "tools_and_utilities", "combat", "food_and_drinks", "ingredients", "spawn_eggs"};
 	static final String[] TIERS = {"wood", "stone", "iron", "gold", "diamond", "netherite"};
 
 	private ItemsApi() { }
@@ -71,7 +73,7 @@ final class ItemsApi {
 		def.fireproof = o.bool("fireproof", false);
 		def.glint = o.bool("glint", false);
 		def.tooltip.addAll(o.strings("tooltip"));
-		def.creativeTab = o.oneOf("creative_tab", "mod", "mod", "none");
+		def.creativeTab = o.oneOf("creative_tab", "auto", CREATIVE_TABS);
 		LuaOpts food = o.sub("food");
 		if (food != null) {
 			ItemDef.Food f = new ItemDef.Food();
