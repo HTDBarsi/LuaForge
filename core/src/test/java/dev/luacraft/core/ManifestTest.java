@@ -86,6 +86,14 @@ class ManifestTest {
 		Files.createDirectories(luamods.resolve("not_a_mod"));
 
 		ModDiscovery.Result r = ModDiscovery.discover(List.of(luamods), List.of());
+		try {
+			checkDiscovered(r);
+		} finally {
+			r.close();
+		}
+	}
+
+	private static void checkDiscovered(ModDiscovery.Result r) throws Exception {
 		List<String> ids = r.mods.stream().map(LuaMod::id).toList();
 		assertEquals(List.of("alpha", "beta"), ids);
 		assertTrue(r.errors.stream().anyMatch(e -> e.contains("duplicate mod id 'alpha'")), r.errors.toString());

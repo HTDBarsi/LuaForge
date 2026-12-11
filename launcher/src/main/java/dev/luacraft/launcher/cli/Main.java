@@ -72,8 +72,9 @@ public final class Main {
 		}
 		String command = args.remove(0);
 		dev.luacraft.launcher.util.Reporter reporter = json ? Reporters.json(out) : Reporters.console(out);
+		Commands c = null;
 		try {
-			Commands c = new Commands(out, reporter, json, env);
+			c = new Commands(out, reporter, json, env);
 			switch (command) {
 				case "run": return c.run(args, false);
 				case "server": return c.run(args, true);
@@ -103,6 +104,10 @@ public final class Main {
 				e.printStackTrace(out);
 			}
 			return 1;
+		} finally {
+			if (c != null) {
+				c.closeMods();
+			}
 		}
 	}
 

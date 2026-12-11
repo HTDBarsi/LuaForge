@@ -92,11 +92,27 @@ final class Commands {
 		return mods;
 	}
 
+	/** Every mod opened by this command; zip handles are released in {@link #closeMods()} (Windows cannot delete open files). */
+	private final List<LuaMod> opened = new ArrayList<>();
+
+	void closeMods() {
+		for (LuaMod m : opened) {
+			try {
+				m.source.close();
+			} catch (IOException ignored) {
+				// already closed or gone
+			}
+		}
+		opened.clear();
+	}
+
 	private List<LuaMod> openMods(List<Path> paths) {
 		List<LuaMod> mods = new ArrayList<>();
 		for (Path p : paths) {
 			try {
-				mods.add(ModDiscovery.open(p));
+				LuaMod m = ModDiscovery.open(p);
+				opened.add(m);
+				mods.add(m);
 			} catch (ManifestException | IOException e) {
 				throw new Main.CommandFailure("mod", e.getMessage());
 			}
@@ -339,6 +355,7 @@ final class Commands {
 		for (Path p : paths) {
 			try {
 				LuaMod m = ModDiscovery.open(p);
+				opened.add(m);
 				mods.add(m);
 				modsJson.add(m.manifest.toJson());
 			} catch (ManifestException | IOException e) {

@@ -24,6 +24,17 @@ public final class ModDiscovery {
 		/** Problems; a bad mod never prevents the others from loading. */
 		public final List<String> errors = new ArrayList<>();
 		public final List<String> warnings = new ArrayList<>();
+
+		/** Closes the sources (zip handles) of every loaded mod. */
+		public void close() {
+			for (LuaMod m : mods) {
+				try {
+					m.source.close();
+				} catch (IOException ignored) {
+					// nothing useful to do
+				}
+			}
+		}
 	}
 
 	private ModDiscovery() { }
@@ -129,6 +140,7 @@ public final class ModDiscovery {
 						continue;
 					}
 					remaining.remove(m.id());
+					closeQuietly(m);
 					changed = true;
 					break;
 				}
@@ -141,6 +153,14 @@ public final class ModDiscovery {
 		}
 		result.mods.addAll(ordered);
 		Collections.unmodifiableList(result.mods);
+	}
+
+	private static void closeQuietly(LuaMod m) {
+		try {
+			m.source.close();
+		} catch (IOException ignored) {
+			// nothing useful to do
+		}
 	}
 
 	private static void visit(LuaMod m, Map<String, LuaMod> all, Map<String, Integer> state, List<LuaMod> out, Result result) {
