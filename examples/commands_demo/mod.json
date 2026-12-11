@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "commands_demo",
+  "version": "1.0.0",
+  "name": "Commands Demo",
+  "description": "Chat commands with typed arguments, events (including cancelling block breaks) and world access.",
+  "authors": ["LuaCraft"],
+  "license": "MIT",
+  "luacraft": ">=0.1",
+  "minecraft": "1.21.11",
+  "entrypoints": { "main": "scripts/main.lua" }
+}

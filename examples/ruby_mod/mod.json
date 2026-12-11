@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "ruby_mod",
+  "version": "1.0.0",
+  "name": "Ruby Mod",
+  "description": "Items, blocks, tools and recipes written in Lua: a ruby, ruby ore, a ruby block and a ruby sword.",
+  "authors": ["LuaCraft"],
+  "license": "MIT",
+  "luacraft": ">=0.1",
+  "minecraft": "1.21.11",
+  "entrypoints": { "main": "scripts/main.lua" }
+}

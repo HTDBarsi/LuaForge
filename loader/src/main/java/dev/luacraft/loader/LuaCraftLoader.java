@@ -62,7 +62,7 @@ public final class LuaCraftLoader {
 	}
 
 	private void discover() {
-		LOG.info("LuaCraft {} (API {}) starting on {} for Minecraft {}", "0.1.0", LuaCraft.API_VERSION, config.side, config.minecraftVersion);
+		LOG.info("LuaCraft {} (API {}) starting on {} for Minecraft {}", LuaCraft.VERSION, LuaCraft.API_VERSION, config.side, config.minecraftVersion);
 		ModDiscovery.Result r = ModDiscovery.discover(config.modDirs, config.modPaths);
 		r.warnings.forEach(LOG::warn);
 		r.errors.forEach(e -> LOG.error("Cannot load mod: {}", e));

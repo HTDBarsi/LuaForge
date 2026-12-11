@@ -21,3 +21,49 @@ subprojects {
 		}
 	}
 }
+
+project(':core').tasks.named('jar') { archiveBaseName = 'luacraft-core' }
+project(':launcher').tasks.named('jar') { archiveBaseName = 'luacraft-launcher' }
+
+// Distribution layout used by luacraft.cmd / luacraft:
+//   lib/      CLI + boot loader (normal class path of the launcher JVM)
+//   runtime/  core, loader and LuaJ (loaded only by the game class loader)
+repositories {
+	mavenCentral()
+}
+
+configurations {
+	distLib { canBeResolved = true; canBeConsumed = false }
+	distRuntime { canBeResolved = true; canBeConsumed = false }
+	[distLib, distRuntime].each {
+		it.attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+	}
+}
+dependencies {
+	distLib project(':launcher')
+	distRuntime project(':loader')
+}
+
+tasks.register('dist', Sync) {
+	group = 'distribution'
+	description = 'Assembles build/dist/luacraft (run luacraft.cmd from there).'
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	into layout.buildDirectory.dir('dist/luacraft')
+	into('lib') {
+		from configurations.distLib
+	}
+	into('runtime') {
+		from configurations.distRuntime
+	}
+	from('dist') {
+		include 'luacraft*'
+	}
+	from('examples') {
+		into 'examples'
+	}
+	from('docs') {
+		into 'docs'
+	}
+	from('README.md')
+	filePermissions { unix('rwxr-xr-x') }
+}
